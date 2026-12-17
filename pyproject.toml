@@ -1,0 +1,107 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "project_name"
+version = "0.1.0"
+description = "Project description"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+license = { text = "BSD-3-Clause" }
+authors = [
+    { name = "Your Name", email = "your@email.com" },
+]
+maintainers = [
+    { name = "Your Name", email = "your@email.com" },
+]
+keywords = [
+    "keyword",
+    "keyword",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+# Runtime requirements of the analyses.  Add every package the code in
+# project_name/ imports, with a lower bound, for example "numpy>=1.26".
+# Run "uv lock" after each edit so that uv.lock records the versions
+# that were resolved, and commit uv.lock together with this file.
+dependencies = []
+
+[project.optional-dependencies]
+# Formatting, spelling and test tooling, matching the checks the
+# workflows in .github/workflows run.
+dev = [
+    "pytest>=6.0",
+    "pytest-cov",
+    "coverage>=7.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+    "codespell>=2.2.0",
+]
+# Jupyter, for the notebooks in analyses/ and for the kernel that the
+# container images register.
+notebooks = [
+    "jupyterlab>=4.0.0",
+    "ipykernel>=6.0.0",
+]
+# The book build.  jupyter-book 2 drives MyST, which is a Node
+# application, so a Node of at least 18 has to be on PATH as well; uv
+# cannot supply it.  pdoc renders the package docstrings, because
+# Jupyter Book 2 does not generate API documentation from them.
+docs = [
+    "jupyter-book>=2.1.7",
+    "pdoc>=16.0.0",
+]
+
+# The same sets are declared as dependency groups, which "uv run" and
+# "uv sync" install without a flag, while extras are installed only when
+# asked for.  Each group points at the extra above, so the package lists
+# are written once.
+[dependency-groups]
+dev = ["project_name[dev]"]
+notebooks = ["project_name[notebooks]"]
+docs = ["project_name[docs]"]
+
+[project.urls]
+Homepage = "https://github.com/VCCN-lab/project_name"
+Repository = "https://github.com/VCCN-lab/project_name.git"
+Issues = "https://github.com/VCCN-lab/project_name/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["project_name*"]
+exclude = ["tests*"]
+
+[tool.black]
+line-length = 79
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 79
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+pythonpath = ["."]
+addopts = [
+    "-v",
+    "--strict-markers",
+    "--tb=short",
+]
+markers = [
+    "slow: marks tests that take a long time to run",
+]
+norecursedirs = [
+    ".git", "build", "dist", "*.egg-info",
+    "__pycache__", ".pytest_cache", ".venv",
+]

@@ -1,0 +1,5 @@
+[codespell]
+skip = ./.git,./uv.lock,./*.ipynb,./*.egg-info,./build,./_build,./dist,./.venv
+# Add terms that appear in docstrings and comments and are meant as
+# written, as a comma-separated list, for example:
+#   ignore-words-list = nin,arange,ba

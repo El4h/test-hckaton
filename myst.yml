@@ -1,0 +1,65 @@
+# Jupyter Book 2 configuration.  The book is built from the files listed
+# in the table of contents below, with the repository root as the project
+# root, so the notebooks in analyses/ and the per-directory READMEs are
+# reached without being copied anywhere.
+#
+# Notebook execution is off: MyST inserts the outputs already stored in
+# each .ipynb rather than re-running it.  That is what the analyses need,
+# because the notebooks are committed with their outputs and the dataset
+# they read is not always present in a checkout.  Pass --execute to
+# "myst build" to re-run them instead.
+#
+# Hidden directories, _build and node_modules are excluded by MyST
+# already, so .venv needs no entry here.
+version: 1
+
+project:
+  id: project_name
+  title: Project name
+  description: Project description
+  # Fill these in alongside the same fields in pyproject.toml.
+  authors: []
+  keywords: []
+  github: https://github.com/VCCN-lab/project_name
+  # The dataset holds hundreds of data files and no prose, so it is kept
+  # out of the project; its two READMEs reach the book through the
+  # wrapper pages data.md and derivatives.md.
+  exclude:
+    - ds-project_name/**
+
+  # Link rules that default to a warning, raised so that they end the
+  # build.  "jupyter book build --strict" exits non-zero on errors only,
+  # so a link left at warning severity still reaches the published site
+  # even though the build reported it.  link-resolves and
+  # myst-link-valid are errors already and need no entry.
+  error_rules:
+    - rule: reference-syntax-valid
+      severity: error
+    - rule: reference-target-explicit
+      severity: error
+
+  toc:
+    # The repository README is the landing page, so the book and the
+    # repository front page cannot drift apart.
+    - file: README.md
+
+    - title: Analyses
+      children:
+        - file: analyses.md
+        - file: analyses/preprocessing.ipynb
+        - file: analyses/analysis_1.ipynb
+        - file: analyses/analysis_2.ipynb
+
+    - title: Code
+      children:
+        - file: code.md
+        - file: api.md
+        - file: tests.md
+
+    - title: Data
+      children:
+        - file: data.md
+        - file: derivatives.md
+
+site:
+  template: book-theme

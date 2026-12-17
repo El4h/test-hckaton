@@ -1,0 +1,108 @@
+# Third-party components in the published images
+
+The container images built from `Dockerfile` and `Singularity.def`
+contain software from other projects. Publishing an image makes this
+project its redistributor, and some of that software is distributed
+under terms that require the corresponding source to be available.
+This file records what those components are and where their source is
+to be had.
+
+`project_name` itself is under the BSD 3-Clause License; see `LICENSE`.
+
+## Debian packages
+
+The images are built on `docker.io/python:3.11-slim-bookworm`, and
+`generate_images.sh` adds `apt-utils`, `bzip2`, `ca-certificates`,
+`curl`, `locales`, `unzip`, `build-essential`, `g++`, `gcc`, `git` and
+`nano`, each with the dependencies apt resolves for it.
+
+As built from this repository that resolves to 171 Debian packages.
+Reading the first `License:` field of each one's copyright file gives 21
+under `GPL-2+`, 15 under `GPL-3+`, 14 under `GPL-2`, 7 under
+`LGPL-2.1+`, the remainder permissive (BSD, Expat/MIT, Apache-2.0, the
+curl licence, public domain), and 54 whose copyright file is free-form
+prose with no such field. The compilers carry the GCC Runtime Library
+Exception.
+
+No package declares the AGPL, and none carries terms that withhold
+redistribution.
+
+The packages are installed unmodified from Debian bookworm, so the
+corresponding source is the source Debian publishes for those same
+versions, available from `https://snapshot.debian.org/` and through
+`apt-get source <package>` against a bookworm source list. Debian keeps
+the authoritative per-package terms in the image itself, under
+`/usr/share/doc/<package>/copyright`.
+
+To list what a built image actually contains, with the first licence
+each package declares:
+
+```bash
+podman run --rm --entrypoint sh project_name:local -c '
+dpkg-query -W | cut -f1 | while read p; do
+  b=${p%%:*}
+  L=$(grep -m1 "^License:" /usr/share/doc/$b/copyright 2>/dev/null \
+      | sed "s/^License: *//")
+  echo "$b|${L:-NO-License-FIELD}"
+done' | sort -u
+```
+
+Read the rows, not only a tally of them: a mistake in the package-name
+substitution yields an empty name on every line and the same
+"no field" answer for all of them, which a tally reports as a uniform
+result rather than as a failure.
+
+Two limits to what that produces. It reports the first `License:` field,
+while a copyright file in the machine-readable format usually carries
+several stanzas under different terms; and it says nothing about the 54
+files that are free-form prose. The authoritative record for a package
+is its own `/usr/share/doc/<package>/copyright` inside the image.
+
+Run it before publishing, because the set changes with the base image
+and with whatever `--install` is given in `generate_images.sh`.
+
+## Python packages
+
+The images install the runtime requirements and the `notebooks` extra
+from `uv.lock`, without the development group. For the template's own
+default set that is 94 packages, of which all but two are permissive
+(MIT, BSD, Apache-2.0, ISC or the Python Software Foundation licence):
+
+| Package | Licence | Source |
+| --- | --- | --- |
+| `certifi` | MPL-2.0 | https://github.com/certifi/python-certifi |
+| `fqdn` | MPL-2.0 | https://github.com/ypcrts/fqdn |
+
+The MPL-2.0 requires that the source of those files be available and
+the notices kept; both are redistributed unmodified.
+
+CPython comes from the base image under the Python Software Foundation
+License 2.0. `uv`, installed by the Astral installer rather than from
+Debian or PyPI, is under the Apache License 2.0 or the MIT license, at
+the user's option.
+
+To regenerate this inventory after changing dependencies:
+
+```bash
+uv export --frozen --extra notebooks --no-dev --format requirements-txt \
+    --no-emit-project | sed 's/[=<>;@ ].*//' | grep -vE '^$|^-|^#' | sort -u
+```
+
+Then read the licence each one declares from its installed metadata,
+rather than from a package index page, since the two can disagree.
+
+## Keeping this current
+
+This file describes the images as configured in this repository. A
+project created from the template has to revisit it, because adding a
+dependency can add components under other terms. Two cases are worth
+checking for specifically:
+
+- A package that cannot be redistributed at all. These usually arrive
+  unasked: a Linux resolution of `torch` from PyPI pulls in NVIDIA and
+  CUDA packages, most of them under `LicenseRef-NVIDIA-Proprietary`,
+  which NVIDIA grant redistribution of conditionally and per component.
+  The `Containers` section of the README covers taking `torch` from the
+  CPU index instead.
+- A package under the AGPL, whose terms reach users who interact with
+  the software over a network, which a published image invites.

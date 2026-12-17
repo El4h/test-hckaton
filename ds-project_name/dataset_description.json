@@ -1,0 +1,46 @@
+{
+    "Name": "",
+    "BIDSVersion": "",
+    "DatasetType": "",
+    "License": "",
+    "Authors": [
+        "",
+        ""
+    ],
+    "Keywords": [
+        "",
+        "",
+        ""
+    ],
+    "Acknowledgements": "",
+    "HowToAcknowledge": "Please cite this paper: ",
+    "Funding": [
+        "",
+        ""
+    ],
+    "EthicsApprovals": [
+        ""
+    ],
+    "ReferencesAndLinks": [
+        "",
+        ""
+    ],
+    "DatasetDOI": "",
+    "HEDVersion": "",
+    "GeneratedBy": [
+        {
+            "Name": "",
+            "Version": "",
+            "Container": {
+                "Type": "",
+                "Tag": ""
+            }
+        }
+    ],
+    "SourceDatasets": [
+        {
+            "URL": "",
+            "Version": ""
+        }
+    ]
+}
